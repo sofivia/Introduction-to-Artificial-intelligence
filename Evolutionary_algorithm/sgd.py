@@ -6,7 +6,7 @@ from typing import Callable, Dict, List, Tuple
 
 @dataclass
 class SolverParams:
-    step_size: float = 1e-1
+    step_size: float = 1e-3
     max_iterations: int = 500
     tolerance: float = 1e-8
 

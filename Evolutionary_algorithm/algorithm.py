@@ -5,7 +5,7 @@ from math import sqrt
 
 @dataclass
 class EvolutionParams:
-    step_size: float = 1e-1
+    step_size: float = 1e-3
     alpha: float = 1.25
     min_success: float = 0.2
     max_iterations: int = 500
