@@ -1,40 +1,39 @@
 import matplotlib.pyplot as plt
-from algorithm import EvolutionParams, solver
+import numpy as np
+from algorithm import EvolutionParams, evolutionary_solver
+from sgd import SolverParams, sgd_solver
 from cec2017.functions import f3, f7
 from quadratic_function import quadratic_function
 
-params = EvolutionParams()
+def comparison():
+    functions = {
+        "Quadratic Function": quadratic_function,
+        "Function f3": f3,
+        "Function f7": f7
+    }
 
-functions = {
-    "Quadratic Function": quadratic_function,
-    "Function f3": f3,
-    "Function f7": f7
-}
+    evo_params = EvolutionParams()
+    sgd_params = SolverParams()
 
-for name, function in functions.items():
-    results = solver(function, params)
+    for func_name, func in functions.items():
+        plt.figure(figsize=(12, 6))
+        
+        for dim in evo_params.dimensions:
+            evo_results = evolutionary_solver(func, evo_params)
 
-    # porównanie z algorytmem SGD
-    # sgd = {10: [], 30: []}
-    # .....
+            x0 = np.random.uniform(-100, 100, dim)
+            sgd_results, times = sgd_solver(func, x0, sgd_params)
 
-    plt.figure(figsize=(12, 6))
+            plt.plot(list(evo_results[dim].keys()), list(evo_results[dim].values()), label=f"(1+1)-ES (dim={dim})")
 
-    for dim in params.dimensions:
-        # Plot (1+1)-ES
-        x = list(results[dim].keys()) 
-        y = []
-        for value in results[dim].values():
-            y.append(value)  
+            plt.plot(list(sgd_results.keys()), list(sgd_results.values()), label=f"SGD (dim={dim})", linestyle='--')
 
-        plt.plot(x, y, label=f"(1+1)-ES (dim={dim})")
+        plt.yscale('log')
+        plt.xlabel('Iteration')
+        plt.ylabel('Function value')
+        plt.title(f'{func_name}')
+        plt.legend()
+        plt.grid()
+        plt.show()
 
-        # Plot SGD 
-
-    plt.yscale('log')
-    plt.xlabel('Iteration')
-    plt.ylabel('Function value')
-    plt.title(f'{name}')
-    plt.legend()
-    plt.grid()
-    plt.show()
+comparison()
