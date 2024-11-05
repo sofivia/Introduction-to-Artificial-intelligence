@@ -2,17 +2,16 @@ import numpy as np
 from typing import Callable, Dict, List
 from dataclasses import dataclass
 from math import sqrt
-# from quadratic_function import quadratic_function
 
 @dataclass
 class EvolutionParams:
-    step_size: float = 0.1
+    step_size: float = 1e-1
     alpha: float = 1.25
     min_success: float = 0.2
     max_iterations: int = 500
     dimensions: List[int] = (10, 30) 
 
-def solver(f: Callable[[np.ndarray], float], params: EvolutionParams) -> Dict[int, List[float]]:
+def evolutionary_solver(f: Callable[[np.ndarray], float], params: EvolutionParams) -> Dict[int, List[float]]:
     results = {}  
     for dim in params.dimensions:
         results[dim] = {} 
@@ -34,7 +33,3 @@ def solver(f: Callable[[np.ndarray], float], params: EvolutionParams) -> Dict[in
             results[dim][iteration] = f(x)
 
     return results
-
-# params = EvolutionParams()
-# results = solver(quadratic_function, params)
-# print(results)
