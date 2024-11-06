@@ -17,41 +17,48 @@ def comparison():
     sgd_params = SolverParams()
 
     for func_name, func in functions.items():
-        plt.figure(figsize=(12, 6))
-        
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))
+        fig.suptitle(f'Comparison of (1+1)-ES and SGD for {func_name}')
+
         for dim in evo_params.dimensions:
             x0 = np.random.uniform(-100, 100, dim)
-            evo_results = evolutionary_solver(func, evo_params)
 
+            evo_results = evolutionary_solver(func, x0, evo_params)
             sgd_results, times = sgd_solver(func, x0, sgd_params)
 
-            min_iterations = min(len(evo_results[dim]), len(sgd_results))
-            evo_values = []
-            for i in range(min_iterations):
-                evo_values.append(evo_results[dim][i])
+            min_iterations = min(len(evo_results), len(sgd_results))
+            evo_values = [evo_results[i] for i in range(min_iterations)]
+            sgd_values = [sgd_results[i] for i in range(min_iterations)]
 
-            sgd_values = []
-            for i in range(min_iterations):
-                sgd_values.append(sgd_results[i])
-
+            # Wilcoxon's test
             statistics, probability = wilcoxon(evo_values, sgd_values)
-            print(f"Wilcoxon's test for {func_name} (dim={dim}): statistics={statistics}, probability={probability})")
+            print(f"Wilcoxon's test for {func_name} (dim={dim}): statistics={statistics}, probability={probability}")
 
             if probability < 0.01:
                 print("Big difference between algorithms.")
             else:
                 print("Small difference between algorithms.")
 
-            plt.plot(list(evo_results[dim].keys()), list(evo_results[dim].values()), label=f"(1+1)-ES (dim={dim})")
+            if dim == 10:
+                ax1.plot(list(sgd_results.keys()), list(sgd_results.values()), label=f"SGD (dim={dim})", linestyle='--')
+                ax1.plot(list(evo_results.keys()), list(evo_results.values()), label=f"(1+1)-ES (dim={dim})")
+                ax1.set_yscale('log')
+                ax1.set_xlabel('Iteration')
+                ax1.set_ylabel('Function value')
+                ax1.set_title(f'{func_name} (dim={dim})')
+                ax1.legend()
+                ax1.grid()
+            else:
+                ax2.plot(list(sgd_results.keys()), list(sgd_results.values()), label=f"SGD (dim={dim})", linestyle='--')
+                ax2.plot(list(evo_results.keys()), list(evo_results.values()), label=f"(1+1)-ES (dim={dim})")
+                ax2.set_yscale('log')
+                ax2.set_xlabel('Iteration')
+                ax2.set_ylabel('Function value')
+                ax2.set_title(f'{func_name} (dim={dim})')
+                ax2.legend()
+                ax2.grid()
 
-            plt.plot(list(sgd_results.keys()), list(sgd_results.values()), label=f"SGD (dim={dim})", linestyle='--')
-
-        plt.yscale('log')
-        plt.xlabel('Iteration')
-        plt.ylabel('Function value')
-        plt.title(f'{func_name}')
-        plt.legend()
-        plt.grid()
+        plt.tight_layout() 
         plt.show()
 
 comparison()
