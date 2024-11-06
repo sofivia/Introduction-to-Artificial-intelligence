@@ -34,10 +34,13 @@ def comparison():
             statistics, probability = wilcoxon(evo_values, sgd_values)
             print(f"Wilcoxon's test for {func_name} (dim={dim}): statistics={statistics}, probability={probability}")
 
-            if probability < 0.01:
-                print("Big difference between algorithms.")
+            if probability < 0.05:
+                if np.median(evo_values) < np.median(sgd_values):
+                    print("(1+1)-ES algorithm is more efficient.")
+                else:
+                    print("SGD algorithm is more efficient.")
             else:
-                print("Small difference between algorithms.")
+                print("No statistically significant difference between the algorithms.")
 
             if dim == 10:
                 ax1.plot(list(sgd_results.keys()), list(sgd_results.values()), label=f"SGD (dim={dim})", linestyle='--')
