@@ -11,25 +11,21 @@ class EvolutionParams:
     max_iterations: int = 500
     dimensions: List[int] = (10, 30) 
 
-def evolutionary_solver(f: Callable[[np.ndarray], float], params: EvolutionParams) -> Dict[int, List[float]]:
-    results = {}  
-    for dim in params.dimensions:
-        results[dim] = {} 
+def evolutionary_solver(f: Callable[[np.ndarray], float], x0: np.ndarray, params: EvolutionParams) -> Dict[int, float]:
+    results = {}
+    x = x0
+    success = 0
+    results[0] = f(x)
 
-    for dim in params.dimensions:
-        x = np.random.uniform(-100, 100, dim)
-        success = 0
-        results[dim][0] = f(x)
+    for iteration in range(1, params.max_iterations + 1):
+        successor = x + params.step_size * np.random.normal(0, 1, x.shape)
+        if f(successor) < f(x):
+            x = successor
+            success += 1 / params.max_iterations
+            params.step_size *= params.alpha 
+        elif f(successor) >= f(x) or success < params.min_success:
+            params.step_size /= sqrt(params.alpha) 
 
-        for iteration in range(1, params.max_iterations + 1):
-            successor = x + params.step_size * np.random.normal(0, 1, dim)
-            if f(successor) < f(x):
-                x = successor
-                success += 1 / params.max_iterations
-                params.step_size *= params.alpha 
-            elif f(successor) >= f(x) or success < params.min_success:
-                params.step_size /= sqrt(params.alpha) 
-
-            results[dim][iteration] = f(x)
+        results[iteration] = f(x)
 
     return results
