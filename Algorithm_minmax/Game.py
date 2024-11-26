@@ -1,72 +1,63 @@
 import random
-from Algorithm_minmax.State import State
+from State import State, print_board, Sign
 
 class Game:
-    def __init__(self, players=list, depth=int):
+    def __init__(self, players, depth=int):
         self.state = State()
         self.players = players
-        self.player_index = 0
         self.depth = depth
+        self.players[0].active = True
 
-    def switch_player(self):
-        self.player_index = 1 - self.player_index
-
-    def minmax(self, state, depth, maxmizing):
-
+    def minmax(self, state, depth, maximizing):
         if state.game_over() or depth == self.depth:
-            if state.winner == 'X':
+            if state.winner == Sign.sign_X:
                 return 1, None
-            elif state.winner == 'O':
+            elif state.winner == Sign.sign_O:
                 return -1, None
             else:
                 return 0, None
 
         empty_cells = state.empty_cells()
-
         if depth == 0:
             return 0, random.choice(empty_cells)
 
-        if maxmizing:
+        next_move = None
+        if maximizing:
             evaluation = float('-inf')
         else:
             evaluation = float('inf')
 
-        next_move = None
+        for x, y in empty_cells:
+            current_sign = Sign.sign_X if maximizing else Sign.sign_O
+            state.move(x, y, current_sign)
+            value, _ = self.minmax(state, depth + 1, not maximizing)
+            state.board[x][y] = Sign.empty_sign
 
-        for move in empty_cells:
-            x, y = move
-            sign = 'X' if maxmizing else 'O'
-            state.move(x, y, sign)
-            curr_evaluation, _ = self.minmax(state, depth + 1, not maxmizing)
-            state.board[x][y] = ' '
-
-            if maxmizing:
-                if curr_evaluation > evaluation:
-                    evaluation = curr_evaluation
-                    next_move = move
-            else:
-                if curr_evaluation < evaluation:
-                    evaluation = curr_evaluation
-                    next_move = move
+            if maximizing and value > evaluation:
+                evaluation = value
+                next_move = (x, y)
+            elif not maximizing and value < evaluation:
+                evaluation = value
+                next_move = (x, y)
 
         return evaluation, next_move
 
-    def game(self):
+    def play(self):
         while not self.state.game_over():
-            player = self.players[self.player_index]
-            self.state.print_board()
+            active_player = next(player for player in self.players if player.active)
+            print_board(self.state)
             print('\n')
 
-            _, move = self.minmax(self.state, 0, self.player_index == 0)
-            self.state.move(move[0], move[1], player.sign)
+            _, move = self.minmax(self.state, 0, self.players.index(active_player) == 0)
+            active_player.make_move(self.state, move[0], move[1])
 
             if self.state.game_over():
-                self.state.print_board()
+                print_board(self.state)
                 print('\n')
                 if self.state.winner == 'Tie':
                     print("Tie!")
                 else:
-                    print(f"{player.sign} won!")
+                    print(f"{self.state.winner.value} won!")
                 return
 
-            self.switch_player()
+            active_player.switch_player(self.players)

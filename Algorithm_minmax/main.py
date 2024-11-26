@@ -1,10 +1,9 @@
-from class_Player import Player
-from class_Game import Game
-
+from Player import Player
+from Game import Game, Sign
 
 if __name__ == "__main__":
-    player1 = Player('X')
-    player2 = Player('O')
+    player1 = Player(Sign.sign_X)
+    player2 = Player(Sign.sign_O)
 
-    game = Game([player1, player2], depth=5)
-    game.game()
+    game = Game([player1, player2], depth=9)
+    game.play()

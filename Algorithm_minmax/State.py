@@ -1,48 +1,61 @@
+from Player import Sign
+
 class State:
     def __init__(self):
         self.board = []
         for _ in range(0, 3):
-            self.board.append([' '] * 3)
+            self.board.append([Sign.empty_sign] * 3)
 
         self.winner = None
 
-    def print_board(self):
-        for row in self.board:
-            print(' | '.join(row))
-            print("----------")
-
     def move(self, x, y, sign):
-        if self.board[x][y] == ' ':
+        if self.board[x][y] == Sign.empty_sign:
             self.board[x][y] = sign
 
     def empty_cells(self):
         empty_cells = []
         for x in range(0, 3):
             for y in range(0, 3):
-                if self.board[x][y] == ' ':
+                if self.board[x][y] == Sign.empty_sign:
                     empty_cells.append((x, y))
         return empty_cells
 
-    def game_over(self):
-        if self.board[0][0] == self.board[1][1] == self.board[2][2] != ' ':
-            self.winner = self.board[0][0]
-            return True
-        if self.board[0][2] == self.board[1][1] == self.board[2][0] != ' ':
-            self.winner = self.board[0][2]
-            return True
-        
-        for x in range(0, 3):
-            if self.board[x][0] == self.board[x][1] == self.board[x][2] != ' ':
-                self.winner = self.board[x][0]
+    def check_rows(self):
+        for row in self.board:
+            if row[0] == row[1] == row[2] != Sign.empty_sign:
+                self.winner = row[0]
                 return True
+        return False
+
+    def check_columns(self):
         for y in range(3):
-            if self.board[0][y] == self.board[1][y] == self.board[2][y] != ' ':
+            if self.board[0][y] == self.board[1][y] == self.board[2][y] != Sign.empty_sign:
                 self.winner = self.board[0][y]
                 return True
+        return False
+
+    def check_diagonals(self):
+        if self.board[0][0] == self.board[1][1] == self.board[2][2] != Sign.empty_sign:
+            self.winner = self.board[0][0]
+            return True
+        if self.board[0][2] == self.board[1][1] == self.board[2][0] != Sign.empty_sign:
+            self.winner = self.board[0][2]
+            return True
+        return False
+
+    def game_over(self):
+        if self.check_rows() or self.check_columns() or self.check_diagonals():
+            return True
 
         for el in self.board:
-            if ' ' in el:
+            if Sign.empty_sign in el:
                 return False
         
         self.winner = 'Tie'
         return True
+
+
+def print_board(state):
+    for row in state.board:
+        print(' | '.join(cell.value for cell in row))
+        print("----------")
