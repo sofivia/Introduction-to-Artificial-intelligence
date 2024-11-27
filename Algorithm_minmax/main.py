@@ -1,5 +1,5 @@
-from Player import Player
-from Game import Game, Sign
+from Player import Player, Sign
+from Game import Game
 
 if __name__ == "__main__":
     player1 = Player(Sign.sign_X)

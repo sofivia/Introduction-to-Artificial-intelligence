@@ -1,16 +1,21 @@
 from Player import Sign
 
 class State:
-    def __init__(self):
+    def __init__(self, players):
         self.board = []
         for _ in range(0, 3):
             self.board.append([Sign.empty_sign] * 3)
 
+        self.players = players
+        self.players[0].active = True
         self.winner = None
 
-    def move(self, x, y, sign):
-        if self.board[x][y] == Sign.empty_sign:
-            self.board[x][y] = sign
+    def move(self, x, y, sign=None):
+        if sign is None:
+            active_player = next(player for player in self.players if player.active)
+            sign = active_player.sign
+    
+        self.board[x][y] = sign
 
     def empty_cells(self):
         empty_cells = []
@@ -53,6 +58,12 @@ class State:
         
         self.winner = 'Tie'
         return True
+
+    def switch_player(self):
+        active_player = next(player for player in self.players if player.active)
+        active_player.active = False
+        next_player = 1 - self.players.index(active_player)
+        self.players[next_player].active = True
 
 
 def print_board(state):
