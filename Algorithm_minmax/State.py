@@ -48,7 +48,7 @@ class State:
             return True
         return False
 
-    def game_over(self):
+    def game_over(self) -> bool:
         if self.check_rows() or self.check_columns() or self.check_diagonals():
             return True
 
