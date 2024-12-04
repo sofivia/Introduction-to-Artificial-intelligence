@@ -1,14 +1,32 @@
 from enum import Enum
+import operator 
+from dataclasses import dataclass
+from typing import Callable
 
 class Sign(Enum):
     sign_X = 'X'
     sign_O = 'O'
     empty_sign = ' '
 
+@dataclass
+class PlayerMoveInfo:
+    initial_score: float
+    sign: Sign
+    comp_op: Callable[[float, float], bool]
+
+def get_player_move_info(is_maximizing: bool) -> PlayerMoveInfo:
+    if is_maximizing:
+        return PlayerMoveInfo(float('-inf'), Sign.sign_X, operator.ge)
+    return PlayerMoveInfo(float('inf'), Sign.sign_O, operator.le)
+
 class Player:
-    def __init__(self, sign: Sign):
+    def __init__(self, sign: Sign, depth):
         self.sign = sign
         self.active = False
+        self.depth = depth 
+
+    def move(self, state, depth, maximizing, max_depth):
+        return self.minmax(state, depth, maximizing, max_depth)
 
     def minmax(self, state, depth, maximizing, max_depth):
         if state.game_over() or depth == max_depth:
@@ -17,36 +35,25 @@ class Player:
         empty_cells = state.empty_cells()
         next_move = None
 
-        def eval_best_move(evaluation, compare_function, sign, maximizing, next_move_container):
+        def best_move(player_move_info, curr_best_move):
             for x, y in empty_cells:
-                state.move(x, y, sign)
+                state.move(x, y, player_move_info.sign)
                 value, _ = self.minmax(state, depth + 1, not maximizing, max_depth)
                 state.board[x][y] = Sign.empty_sign
 
-                if compare_function(value, evaluation):
-                    evaluation = value
-                    next_move_container[0] = (x, y)
-            return evaluation
+                if player_move_info.comp_op(value, player_move_info.initial_score):
+                    player_move_info.initial_score = value
+                    curr_best_move[0] = (x, y)
+            return player_move_info.initial_score
 
-        def greater(value, evaluation):
-            return value > evaluation
+        curr_best_move = [None]
 
-        def less(value, evaluation):
-            return value < evaluation
+        player_move_info = get_player_move_info(maximizing)
+        evaluation = best_move(player_move_info, curr_best_move)
 
-        next_move_container = [None]
-
-        if maximizing:
-            evaluation = float('-inf')
-            evaluation = eval_best_move(evaluation, greater, Sign.sign_X, maximizing, next_move_container)
-        else:
-            evaluation = float('inf')
-            evaluation = eval_best_move(evaluation, less, Sign.sign_O, maximizing, next_move_container)
-
-        next_move = next_move_container[0]
+        next_move = curr_best_move[0]
 
         return evaluation, next_move
-
 
     def evaluate(self, state):
         if state.winner == Sign.sign_X:
