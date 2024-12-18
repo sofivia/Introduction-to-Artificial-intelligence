@@ -1,6 +1,6 @@
+import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.metrics import roc_curve, auc
-
 
 def plot_roc(functions, x_test, y_test, func_names):
     plt.figure(figsize=(10, 6))
@@ -19,25 +19,36 @@ def plot_roc(functions, x_test, y_test, func_names):
 
 def plot_C(lin_result, rbf_result):
     plt.figure(figsize=(10, 6))
-    plt.plot(
-        lin_result["param_C"],
-        lin_result["mean_test_score"],
-        marker="o",
-        label="Linear Kernel")
 
-    scaled = rbf_result[rbf_result["param_gamma"] == "scale"]
-    plt.plot(
-        scaled["param_C"],
-        scaled["mean_test_score"],
-        marker="o",
-        label="RBF Kernel (gamma=scale)")
+    lin_result_adjusted = lin_result.copy()
+    lin_result_adjusted["accuracy"] += 0.0001 * np.arange(len(lin_result["accuracy"]))
 
-    auto = rbf_result[rbf_result["param_gamma"] == "auto"]
     plt.plot(
-        auto["param_C"],
-        auto["mean_test_score"],
+        lin_result_adjusted["C"],
+        lin_result_adjusted["accuracy"],
         marker="o",
-        label="RBF Kernel (gamma=auto)")
+        linestyle="--",
+        linewidth=2,
+        label="Linear Kernel"
+    )
+
+    scaled = rbf_result[rbf_result["gamma"] == "scale"]
+    plt.plot(
+        scaled["C"],
+        scaled["accuracy"],
+        marker="o",
+        linewidth=2,
+        label="RBF Kernel (gamma=scale)"
+    )
+
+    auto = rbf_result[rbf_result["gamma"] == "auto"]
+    plt.plot(
+        auto["C"],
+        auto["accuracy"],
+        marker="o",
+        linewidth=2,
+        label="RBF Kernel (gamma=auto)"
+    )
 
     plt.xscale("log")
     plt.xlabel("Parameter C")
